@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portafolio de Lian</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #050508;
+    --fg: #f0eee8;
+    --muted: #7a7870;
+    --accent: #c8f064;
+    --accent2: #6464f0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  canvas#bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .page { position: relative; z-index: 1; }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 3rem;
+    border-bottom: 0.5px solid rgba(240,238,232,0.1);
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  nav ul {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  nav ul a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--fg); }
+
+  .hero {
+    padding: 7rem 3rem 5rem;
+    max-width: 900px;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  .hero-image {
+    width: 100%;
+    max-width: 340px;
+    border-radius: 28px;
+    overflow: hidden;
+    border: 1px solid rgba(240,238,232,0.15);
+  }
+  .hero-image img {
+    width: 100%;
+    display: block;
+    height: auto;
+  }
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow::after {
+    content: '';
+    width: 40px;
+    height: 0.5px;
+    background: var(--accent);
+    display: block;
+  }
+  h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .bio {
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+  }
+  .ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 12px 28px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-ghost {
+    border: 0.5px solid rgba(240,238,232,0.25);
+    color: var(--fg);
+    padding: 12px 28px;
+    border-radius: 100px;
+    font-size: 14px;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--fg); transform: translateY(-1px); }
+
+  .section {
+    padding: 5rem 3rem;
+    border-top: 0.5px solid rgba(240,238,232,0.08);
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5px;
+    background: rgba(240,238,232,0.06);
+    border: 0.5px solid rgba(240,238,232,0.06);
+  }
+  .project-card {
+    background: var(--bg);
+    padding: 2rem;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .project-card:hover { background: #0e0e14; }
+  .project-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .project-card h3 {
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .project-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .project-link {
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    border-bottom: 0.5px solid var(--accent);
+    padding-bottom: 1px;
+  }
+  .project-link:hover { opacity: 0.7; }
+
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .skill-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    border: 0.5px solid rgba(240,238,232,0.15);
+    padding: 8px 16px;
+    border-radius: 100px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .skill-tag:hover { color: var(--fg); border-color: rgba(240,238,232,0.4); }
+
+  .cv-table { width: 100%; border-collapse: collapse; }
+  .cv-table tr { border-bottom: 0.5px solid rgba(240,238,232,0.08); }
+  .cv-table td { padding: 1.5rem 0; vertical-align: top; }
+  .cv-table td:first-child {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 160px;
+    padding-right: 2rem;
+    padding-top: 1.7rem;
+    letter-spacing: 0.05em;
+  }
+  .cv-table td:last-child h4 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .cv-table td:last-child span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 3rem;
+    border-top: 0.5px solid rgba(240,238,232,0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  footer p { font-size: 13px; color: var(--muted); }
+  .social-links { display: flex; gap: 1.5rem; }
+  .social-links a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .social-links a:hover { color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-inner > * { animation: fadeUp 0.7s ease both; }
+  .eyebrow { animation-delay: 0.1s; }
+  h1 { animation-delay: 0.2s; }
+  .bio { animation-delay: 0.35s; }
+  .ctas { animation-delay: 0.5s; }
+
+  @media (max-width: 800px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .hero-image {
+      margin: 0 auto;
+      max-width: 280px;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="page">
+  <nav>
+    <div class="logo">Lian.tar.gz</div>
+    <ul>
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#cv">CV</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">Portafolio 2024</div>
+        <h1>Hola, soy<br><em>Lian.</em></h1>
+        <p class="bio">Me gusta programar, aunque no soy un experto aún, btw me gusta perder el tiempo, escuchar música, documentales forences, videos de personas como Mexican lopez, y jugar videojuegos.</p>
+        <div class="ctas">
+          <a href="#proyectos" class="btn-primary">Ver proyectos</a>
+          <a href="#contacto" class="btn-ghost">Contacto</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="foto/qwerty.jpg" alt="Foto de Lian">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="proyectos">
+    <div class="section-label">// proyectos</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-tag">HTML · CSS · JS</div>
+        <h3>Bona Torta!</h3>
+        <p>Una pagina que le hice a mi mama para su negocio de tortas</p>
+        <a href="#" class="project-link">Ver proyecto →</a>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="section-label">// habilidades</div>
+    <div class="skills-list">
+      <span class="skill-tag">HTML5</span>
+      <span class="skill-tag">CSS3</span>
+      <span class="skill-tag">JavaScript</span>
+      <span class="skill-tag">React</span>
+      <span class="skill-tag">Git / GitHub</span>
+      <span class="skill-tag">Figma</span>
+      <span class="skill-tag">Python (básico)</span>
+      <span class="skill-tag">Responsive Design</span>
+      <span class="skill-tag">APIs REST</span>
+    </div>
+  </section>
+
+  <section class="section" id="cv">
+    <div class="section-label">// experiencia & educación</div>
+    <table class="cv-table">
+      <tr>
+        <td>2026 – presente</td>
+        <td>
+          <h4>Curso de Python y SQL</h4>
+          <span>Pues eso tome un curso de Python y SQL eeee como la viste eeeee te papie te paipe boiiiiiiix</span>
+        </td>
+      </tr>
+      <tr>
+        <td>Verano 2023</td>
+        <td>
+          <h4>Curso de verano d</h4>
+          <span>Me enseñaron scratch basico en ese curso</span>
+        </td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="section" id="contacto">
+    <div class="section-label">// contacto</div>
+    <p style="font-size:17px; color: var(--muted); margin-bottom: 2rem; max-width:440px;">Si quieres contactarme puedes hacerlo a traves de los links que estoy dejando a continuacion.</p>
+    <div style="display:flex; gap: 1rem; flex-wrap: wrap;">
+      <a href="mailto:porotos67@proton.me" class="btn-primary">porotos67@proton.me</a>
+      <a href="https://x.com/Rokola80" class="btn-ghost">Twitter</a>
+      <a href="https://github.com/lianyay999" class="btn-ghost">GitHub</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2024 Lian Tar.gz — hecho con HTMLy CSS</p>
+    <div class="social-links">
+      <a href="https://github.com/lianyay999" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://on.soundcloud.com/OTEDWNyI1GAEdCZylL" target="_blank" rel="noreferrer">SoundCloud</a>
+      <a href="https://www.youtube.com/@Neofetch67" target="_blank" rel="noreferrer">Hago animaciones, a veces</a>
+      <a href="https://x.com/Rokola80" target="_blank" rel="noreferrer">Twitter</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+for (let i = 0; i < 90; i++) {
+  particles.push({
+    x: rand(0, window.innerWidth),
+    y: rand(0, window.innerHeight),
+    r: rand(0.5, 2),
+    vx: rand(-0.15, 0.15),
+    vy: rand(-0.25, -0.05),
+    alpha: rand(0.1, 0.5),
+    color: Math.random() > 0.85 ? '#c8f064' : (Math.random() > 0.7 ? '#6464f0' : '#f0eee8')
+  });
+}
+
+let mouse = { x: W/2, y: H/2 };
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  const grd = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 400);
+  grd.addColorStop(0, 'rgba(100,100,240,0.04)');
+  grd.addColorStop(1, 'transparent');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  for (let p of particles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -5) { p.y = H + 5; p.x = rand(0, W); }
+    if (p.x < -5) p.x = W + 5;
+    if (p.x > W + 5) p.x = -5;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.alpha;
+    ctx.fill();
+  }
+
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = '#f0eee8';
+        ctx.globalAlpha = (1 - dist/100) * 0.06;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
